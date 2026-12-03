@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050914">
+<title>STIGMA — Wellbeing Check-in</title>
+<style>
+:root{--bg:#050914;--panel:#0b1425;--panel2:#101d33;--blue:#168cff;--cyan:#54c7ff;--text:#edf5ff;--muted:#91a4bf;--line:#1c3150;--danger:#ff6b83}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102e59 0%,var(--bg) 55%);color:var(--text);font:16px/1.55 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:820px;margin:auto;padding:26px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}.brand{font-size:25px;font-weight:900;letter-spacing:5px}.brand span{color:var(--blue)}.tag{font-size:11px;color:var(--cyan);border:1px solid #164b7e;border-radius:30px;padding:6px 10px;letter-spacing:1px}
+.hero{padding:26px 0 22px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(36px,8vw,58px);line-height:1.03;margin:12px 0}.hero h1 em{font-style:normal;color:var(--blue)}.hero p{color:var(--muted);max-width:620px}
+.panel{background:linear-gradient(145deg,rgba(15,30,52,.97),rgba(8,17,32,.98));border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 70px #0005}
+.notice{background:#0b1c31;border-left:3px solid var(--cyan);padding:12px 14px;border-radius:8px;color:#c5d8ee;font-size:13px;margin:18px 0}
+button{font:inherit;cursor:pointer;border:0}.primary{background:linear-gradient(90deg,#0876ed,#16a5ff);color:white;padding:14px 22px;border-radius:11px;font-weight:800;box-shadow:0 8px 24px #0876ed33}.primary:disabled{opacity:.4;cursor:not-allowed}.ghost{background:#13243b;color:#cfe4ff;padding:11px 16px;border-radius:10px;border:1px solid var(--line)}
+.progressline{height:7px;background:#14243b;border-radius:20px;overflow:hidden;margin:15px 0 22px}.progressline div{height:100%;background:linear-gradient(90deg,#0876ed,#54c7ff);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.qtitle{font-size:23px;font-weight:800;margin:18px 0 8px}.hint{color:var(--muted);font-size:13px;margin-bottom:18px}
+.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:13px 15px;background:#0b192d;border:1px solid #203753;border-radius:11px;color:var(--text);transition:.15s}.option:hover{border-color:#268fff}.option.selected{border-color:var(--blue);background:#0d2a4b;box-shadow:inset 0 0 0 1px #168cff55}.dot{height:17px;width:17px;flex:none;border:1px solid #66809f;border-radius:50%}.selected .dot{border:5px solid var(--blue);background:white}
+input[type=text],textarea{width:100%;background:#071326;border:1px solid #29405e;border-radius:10px;padding:14px;color:white;font:inherit;outline:none}textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-color:var(--blue)}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.report h2{font-size:30px;margin:5px 0 8px}.metric{padding:16px;background:#0a192c;border:1px solid var(--line);border-radius:13px}.metric strong{display:block;font-size:22px;color:var(--cyan)}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}.report h3{margin:25px 0 8px}.report li{margin:8px 0;color:#c9d8e9}.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #1a2d47}.task input{accent-color:var(--blue);margin-top:5px;transform:scale(1.15)}.foot{margin-top:24px;color:#7187a4;font-size:12px;text-align:center}
+@media(max-width:560px){.panel{padding:18px}.metrics{grid-template-columns:1fr}.top{margin-bottom:20px}.qtitle{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">STIGMA<span>.</span></div><div class="tag">WELLBEING CHECK-IN</div></header>
+  <section id="intro">
+    <div class="hero"><div class="eyebrow">PAUSE. CHECK IN. RESET.</div><h1>Understand where<br>your mind is <em>at.</em></h1><p>A private, self-reflection questionnaire about stress, mood, habits and support. Answer honestly and at your own pace.</p></div>
+    <div class="panel">
+      <h3>Before you begin</h3>
+      <p class="small">There are 20 direct questions. Most are multiple choice; a few let you write your own answer. You can skip anything you do not want to answer.</p>
+      <div class="notice"><b>Important:</b> STIGMA is a self-reflection tool, not a medical assessment. It cannot diagnose depression or replace a qualified professional. Your answers stay in this browser in this demo; they are not sent to an AI service.</div>
+      <button class="primary" id="start">Start assessment&nbsp; →</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="panel hidden">
+    <div class="meta"><span id="counter">QUESTION 1 OF 20</span><span id="pct">5%</span></div>
+    <div class="progressline"><div id="bar"></div></div>
+    <div class="eyebrow">STIGMA / PERSONAL CHECK-IN</div>
+    <div class="qtitle" id="question"></div><div class="hint" id="hint"></div>
+    <div id="answers" class="options"></div>
+    <div class="actions"><button class="ghost" id="back">← Back</button><button class="primary" id="next">Next →</button></div>
+    <p class="small">You can skip a question. Your answers are not a diagnosis or a judgement.</p>
+  </section>
+
+  <section id="safety" class="panel hidden">
+    <div class="eyebrow">YOUR SAFETY MATTERS</div>
+    <h2>Let's pause here.</h2>
+    <p>If you have been having thoughts about suicide, you deserve support from a real person—not just a website. Please tell a trusted adult today, such as a parent or guardian, relative, teacher or school counsellor.</p>
+    <div class="notice">If you feel you may act on these thoughts or cannot keep yourself safe, go to a trusted adult immediately and contact emergency services in South Africa on <b>112</b> from a mobile phone, or go to the nearest emergency department.</div>
+    <p>Are you safe right now?</p>
+    <div class="options"><button class="option" data-safe="yes"><span class="dot"></span> Yes, I am safe right now</button><button class="option" data-safe="no"><span class="dot"></span> No / I'm not sure</button></div>
+    <div id="safetyHelp" class="notice hidden">Please stop the questionnaire and get a trusted adult with you now. If there is immediate danger, call 112. You do not have to handle this alone.</div>
+    <button class="primary" id="safetyContinue" style="margin-top:18px">Continue assessment</button>
+  </section>
+
+  <section id="result" class="panel report hidden">
+    <div class="eyebrow">YOUR STIGMA SNAPSHOT</div><h2>Your wellbeing overview</h2>
+    <p class="small">A reflection of the answers you chose—not a diagnosis or a fixed label.</p>
+    <div class="metrics">
+      <div class="metric"><span class="small">STRESS INDICATOR</span><strong id="stressLevel">—</strong><span class="small" id="stressText"></span></div>
+      <div class="metric"><span class="small">LOW-MOOD INDICATOR</span><strong id="moodLevel">—</strong><span class="small" id="moodText"></span></div>
+    </div>
+    <h3>What your answers may suggest</h3><p id="summary"></p>
+    <h3>Your doable reset checklist</h3><p class="small">Pick a few that feel realistic. You do not need to do everything at once.</p>
+    <div id="tasks"></div>
+    <h3>One next step</h3><p id="nextStep"></p>
+    <div class="notice">If low mood, stress or loneliness is affecting daily life, talk with a trusted adult, school counsellor, doctor or mental-health professional. If you are worried about your safety, seek immediate in-person help.</div>
+    <button class="ghost" id="restart">Retake assessment</button>
+  </section>
+  <div class="foot">STIGMA • Take your time. Your wellbeing matters.</div>
+</div>
+<script>
+const questions = [
+ {q:"How much sleep do you usually get per night?",a:["Less than 4 hours","4–5 hours","6 hours","7–8 hours","9–10 hours","More than 10 hours","It changes a lot"],type:"sleep"},
+ {q:"How often are you on your phone?",a:["Less than 1 hour a day","1–3 hours","4–6 hours","7–9 hours","10+ hours","I don't know"],type:"phone"},
+ {q:"What is troubling your mind the most right now?",type:"text",hint:"You can keep this short. Do not include names or identifying details."},
+ {q:"Do you keep thinking about someone? Who are they to you?",type:"text",hint:"For example: friend, family member, someone you like, or someone you miss. You can skip this."},
+ {q:"Which social media platforms affect your mood the most?",a:["TikTok","Instagram","Snapchat","Facebook","X","YouTube","More than one","None / not sure"],type:"social"},
+ {q:"Which emojis best match how you have felt lately?",type:"text",hint:"List a few emojis, or write 'not sure'."},
+ {q:"In the last 30 days, have you smoked, vaped, drunk alcohol or used drugs?",a:["No","Yes, once","Yes, more than once","Prefer not to say"],type:"substance"},
+ {q:"How often do you exercise, play sport or do physical activity?",a:["Most days","2–3 times a week","About once a week","Rarely","Never"],type:"exercise"},
+ {q:"How often do you feel lonely, even when people are around?",a:["Never","Rarely","Sometimes","Often","Almost every day"],type:"lonely"},
+ {q:"How many people do you feel you can genuinely talk to?",a:["Nobody right now","One person","2–3 people","A small group","Many people"],type:"support"},
+ {q:"Does it feel like your phone is quiet or that nobody messages you?",a:["Not at all","A little","Sometimes","Often","Almost always"],type:"dry"},
+ {q:"In the past few weeks, have you had thoughts about suicide?",a:["No","Yes","Prefer not to answer"],type:"suicide"},
+ {q:"What is your current life situation?",a:["School / studying","Working","Unemployed and looking","Unemployed and not looking","Self-employed","Other / prefer not to say"],type:"life"},
+ {q:"How often do you feel overwhelmed by everyday responsibilities?",a:["Never","Rarely","Sometimes","Often","Almost every day"],type:"stress"},
+ {q:"How often have you felt sad, empty or emotionally drained lately?",a:["Never","Rarely","Sometimes","Often","Almost every day"],type:"mood"},
+ {q:"Have you lost interest in things you normally enjoy?",a:["No","A little","Somewhat","A lot","Not sure"],type:"interest"},
+ {q:"How often is it difficult to concentrate on school, work or everyday tasks?",a:["Never","Rarely","Sometimes","Often","Almost every day"],type:"focus"},
+ {q:"How supported do you feel by the people around you?",a:["Very supported","Mostly supported","A little supported","Not supported","Not sure"],type:"supportfeel"},
+ {q:"How often do you feel rested when you wake up?",a:["Almost always","Often","Sometimes","Rarely","Never"],type:"rest"},
+ {q:"How hopeful do you feel about the next few months?",a:["Very hopeful","Mostly hopeful","Unsure","Not very hopeful","Not hopeful at all"],type:"hope"}
+];
+let answers=Array(questions.length).fill(null), idx=0, safetyAnswer=null;
+const $=id=>document.getElementById(id);
+function show(id){["intro","quiz","safety","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+$("start").onclick=()=>{show("quiz");render()};
+function render(){
+ const q=questions[idx];$("counter").textContent=`QUESTION ${idx+1} OF ${questions.length}`;$("pct").textContent=`${Math.round((idx+1)/questions.length*100)}%`;$("bar").style.width=`${(idx+1)/questions.length*100}%`;
+ $("question").textContent=q.q;$("hint").textContent=q.hint||"Choose the answer that fits best.";const host=$("answers");host.innerHTML="";
+ if(q.type==="text"){let t=document.createElement("textarea");t.placeholder="Type your answer (optional)…";t.value=answers[idx]||"";t.addEventListener("input",()=>answers[idx]=t.value);host.append(t)}
+ else q.a.forEach((a,n)=>{let b=document.createElement("button");b.className="option"+(answers[idx]===a?" selected":"");b.innerHTML='<span class="dot"></span><span></span>';b.querySelector("span:last-child").textContent=a;b.onclick=()=>{answers[idx]=a;render()};host.append(b)});
+ $("back").disabled=idx===0;$("back").style.opacity=idx===0?".35":"1";$("next").textContent=idx===questions.length-1?"View my snapshot →":"Next →";
+}
+$("back").onclick=()=>{if(idx>0){idx--;render()}};
+$("next").onclick=()=>{
+ if(questions[idx].type==="suicide" && answers[idx]==="Yes"){show("safety");return}
+ if(idx<questions.length-1){idx++;render()}else report();
+};
+document.querySelectorAll("[data-safe]").forEach(b=>b.onclick=()=>{safetyAnswer=b.dataset.safe;document.querySelectorAll("[data-safe]").forEach(x=>x.classList.toggle("selected",x===b));$("safetyHelp").classList.toggle("hidden",safetyAnswer!=="no")});
+$("safetyContinue").onclick=()=>{if(safetyAnswer==="no"){return}idx++;render();show("quiz")};
+function score(types){
+ let total=0,count=0;questions.forEach((q,i)=>{if(types.includes(q.type)&&answers[i]){let v=answers[i],s=0;
+ if(["stress","mood","lonely","dry","focus","interest"].includes(q.type)){let map={"Never":0,"No":0,"Rarely":1,"A little":1,"Sometimes":2,"Somewhat":2,"Often":3,"A lot":3,"Almost every day":4,"Not at all":0,"Almost always":4};s=map[v]??0;if(q.type==="rest")s=0}
+ if(q.type==="hope"){s={"Very hopeful":0,"Mostly hopeful":1,"Unsure":2,"Not very hopeful":3,"Not hopeful at all":4}[v]||0}
+ if(q.type==="sleep")s={"Less than 4 hours":4,"4–5 hours":3,"6 hours":2,"7–8 hours":0,"9–10 hours":1,"More than 10 hours":2,"It changes a lot":2}[v]||0;
+ if(q.type==="supportfeel")s={"Very supported":0,"Mostly supported":1,"A little supported":2,"Not supported":4,"Not sure":2}[v]||0;
+ if(q.type==="rest")s={"Almost always":0,"Often":1,"Sometimes":2,"Rarely":3,"Never":4}[v]||0;
+ total+=s;count++}});return count?total/count:0
+}
+function level(s){return s<1?"Lower":s<2?"Mild":s<3?"Moderate":"Elevated"}
+function report(){
+ show("result");let st=score(["stress","focus","sleep","rest"]),mo=score(["mood","lonely","interest","hope","supportfeel"]);
+ $("stressLevel").textContent=level(st);$("moodLevel").textContent=level(mo);
+ $("stressText").textContent="Based on selected stress, sleep and focus answers."; $("moodText").textContent="Based on mood, interest, hope and support answers.";
+ let flags=[];if(st>=2)flags.push("Your answers suggest stress or tiredness may be weighing on you.");if(mo>=2)flags.push("Some answers point to low mood or reduced enjoyment lately.");if(answers[8]==="Often"||answers[8]==="Almost every day")flags.push("You may be feeling lonely quite frequently.");if(answers[9]==="Nobody right now"||answers[17]==="Not supported")flags.push("You may benefit from building more support around you.");if(!flags.length)flags.push("Your answers do not show strong patterns in the areas this simple check-in measures. Keep checking in with yourself; this is only a snapshot.");
+ $("summary").textContent=flags.join(" ");
+ let taskList=["Set one realistic daily screen-time limit, then take a 20-minute phone break.","Keep a water bottle nearby and drink water regularly through the day.","Try to keep a consistent sleep and wake-up time.","Get outside for 10–20 minutes or do gentle movement you enjoy.","Message or speak to one person you trust today.","Take a 5-minute pause between school, work or other tasks.","Do one small activity you usually enjoy, without worrying about doing it perfectly.","Write down one thing that is bothering you and one small next step.","Eat regular meals and avoid using caffeine late in the day.","If difficult feelings keep affecting your life, speak with a trusted adult or health professional."];
+ $("tasks").innerHTML="";taskList.forEach(t=>{let l=document.createElement("label");l.className="task";let c=document.createElement("input");c.type="checkbox";let s=document.createElement("span");s.textContent=t;l.append(c,s);$("tasks").append(l)});
+ $("nextStep").textContent=mo>=2||st>=2?"Choose one small task from the list and tell a trusted person how you've been feeling. You don't have to fix everything today.":"Keep the habits that are helping, and choose one small task to strengthen your routine.";
+}
+$("restart").onclick=()=>{answers=Array(questions.length).fill(null);idx=0;safetyAnswer=null;show("intro")};
+</script>
+</body></html>
